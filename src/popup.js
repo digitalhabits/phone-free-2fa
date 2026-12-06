@@ -453,24 +453,26 @@ function showScreen(screen) {
 }
 
 /**
- * Show/hide the backup status badge in the top bar.
+ * Show/hide the backup status badges (top bar and Settings panel).
  */
 async function updateTopBarBackupBadge() {
-    const badge = $('backup-badge-topbar');
-    if (!badge) return;
+    const badges = [$('backup-badge-topbar'), $('backup-badge')].filter(Boolean);
+    if (!badges.length) return;
     try {
         const status = await getBackupStatus(accounts);
-        if (status === 'never') {
-            setBackupBadgeLabel(badge, 'no backup exported');
-            badge.style.display = 'inline-flex';
-        } else if (status === 'stale') {
-            setBackupBadgeLabel(badge, 'Changes since last backup');
-            badge.style.display = 'inline-flex';
-        } else {
-            badge.style.display = 'none';
+        for (const badge of badges) {
+            if (status === 'never') {
+                setBackupBadgeLabel(badge, 'no backup exported');
+                badge.style.display = 'inline-flex';
+            } else if (status === 'stale') {
+                setBackupBadgeLabel(badge, 'Changes since last backup');
+                badge.style.display = 'inline-flex';
+            } else {
+                badge.style.display = 'none';
+            }
         }
     } catch {
-        badge.style.display = 'none';
+        for (const badge of badges) badge.style.display = 'none';
     }
 }
 
@@ -593,18 +595,7 @@ function initEventListeners() {
         settingsDropdown.style.display = settingsDropdown.style.display === 'none' ? 'block' : 'none';
         if (settingsDropdown.style.display === 'block') {
             updateBiometricToggle();
-            // Check backup staleness
-            const status = await getBackupStatus(accounts);
-            const badge = $('backup-badge');
-            if (status === 'never') {
-                setBackupBadgeLabel(badge, 'no backup exported');
-                badge.style.display = 'inline-flex';
-            } else if (status === 'stale') {
-                setBackupBadgeLabel(badge, 'Changes since last backup');
-                badge.style.display = 'inline-flex';
-            } else {
-                badge.style.display = 'none';
-            }
+            await updateTopBarBackupBadge();
         }
     });
     $('settings-close-btn').addEventListener('click', () => {
@@ -1028,14 +1019,17 @@ async function handleUnlock() {
  */
 async function setupLockScreen() {
     const biometricData = await loadBiometricData();
+    const lockSubtitle = $('lock-hero-subtitle');
     if (biometricData) {
         biometricUnlockBtn.style.display = 'flex';
         passphraseDivider.style.display = 'flex';
         unlockBtn.classList.remove('is-primary');
+        if (lockSubtitle) lockSubtitle.textContent = 'Unlock your accounts with Touch ID or your passphrase.';
     } else {
         biometricUnlockBtn.style.display = 'none';
         passphraseDivider.style.display = 'none';
         unlockBtn.classList.add('is-primary');
+        if (lockSubtitle) lockSubtitle.textContent = 'Enter your master passphrase to unlock your accounts.';
         unlockPassphraseInput.focus();
     }
     hideElement(biometricError);
@@ -2062,6 +2056,7 @@ async function handleChangePassphrase() {
         hideLockPolicy.onUnlocked(); // re-locks if the panel was closed meanwhile
 
         closeChangePassphraseModal();
+        updateBiometricToggle();
         showToast('Passphrase changed successfully');
     } catch (err) {
         if (handleStaleVault(err) || !isLockEpochCurrent(epoch)) return;
@@ -2485,6 +2480,10 @@ function wipeSensitiveState() {
     clearValue(manualSecret);
     clearValue($('guide-label'));
     clearValue($('guide-secret'));
+    const guideValidation = $('guide-secret-validation');
+    if (guideValidation) hideElement(guideValidation);
+    const guideAddError = $('guide-add-error');
+    if (guideAddError) hideElement(guideAddError);
     clearValue(searchInput);
     clearValue(exportPassword);
     clearValue(exportPasswordConfirm);
@@ -2504,7 +2503,8 @@ function wipeSensitiveState() {
     clearValue($('biometric-setup-passphrase'));
     updateAllVisibilityToggles();
 
-    // Close any open modal overlays so they don't reappear over the lock screen.
+    // Close Settings and any open modal overlays so they don't reappear over the lock screen.
+    if (settingsDropdown) settingsDropdown.style.display = 'none';
     accountModalOverlay.style.display = 'none';
     deleteModalOverlay.style.display = 'none';
     exportModalOverlay.style.display = 'none';

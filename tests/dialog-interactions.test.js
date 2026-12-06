@@ -61,6 +61,7 @@ test('Change Passphrase modal submits on Enter, closes on backdrop click, and cl
     dom.element('new-passphrase-confirm').value = 'secret-b';
     const overlay = dom.element('change-passphrase-overlay');
     await overlay.fire('mousedown', { target: overlay });
+    await overlay.fire('mouseup', { target: overlay });
     await overlay.fire('click', { target: overlay });
 
     assert.equal(shown('change-passphrase-overlay'), false);
@@ -90,6 +91,7 @@ test('Delete and Restore modals close on backdrop click', async () => {
     const delOverlay = dom.element('delete-modal-overlay');
     delOverlay.style.display = 'flex';
     await delOverlay.fire('mousedown', { target: delOverlay });
+    await delOverlay.fire('mouseup', { target: delOverlay });
     await delOverlay.fire('click', { target: delOverlay });
     assert.equal(shown('delete-modal-overlay'), false);
 
@@ -97,6 +99,7 @@ test('Delete and Restore modals close on backdrop click', async () => {
     dom.element('restore-password').value = 'my-backup-pw';
     const restoreOverlay = dom.element('restore-modal-overlay');
     await restoreOverlay.fire('mousedown', { target: restoreOverlay });
+    await restoreOverlay.fire('mouseup', { target: restoreOverlay });
     await restoreOverlay.fire('click', { target: restoreOverlay });
     assert.equal(shown('restore-modal-overlay'), false);
     assert.equal(dom.element('restore-password').value, '');
@@ -109,6 +112,14 @@ test('releasing a text selection over the backdrop does not close the modal', as
     // Press started inside the dialog (e.g. selecting text in a field)...
     await restoreOverlay.fire('mousedown', { target: dom.element('restore-password') });
     // ...and the mouse was released over the backdrop.
+    await restoreOverlay.fire('mouseup', { target: restoreOverlay });
+    await restoreOverlay.fire('click', { target: restoreOverlay });
+    assert.ok(shown('restore-modal-overlay'));
+    assert.equal(dom.element('restore-password').value, 'my-backup-pw');
+
+    // Dragging from the backdrop into the dialog must also keep it open.
+    await restoreOverlay.fire('mousedown', { target: restoreOverlay });
+    await restoreOverlay.fire('mouseup', { target: dom.element('restore-password') });
     await restoreOverlay.fire('click', { target: restoreOverlay });
     assert.ok(shown('restore-modal-overlay'));
     assert.equal(dom.element('restore-password').value, 'my-backup-pw');

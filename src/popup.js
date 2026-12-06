@@ -2154,19 +2154,25 @@ function openExportModal() {
 }
 
 /**
- * Close a modal when the backdrop is clicked. Only when the press also
- * started on the backdrop: selecting text in a field and releasing the mouse
- * outside the dialog fires a click on the overlay too, and must not throw
- * away what was typed.
+ * Close a modal when the backdrop is clicked. Only when both press and
+ * release landed on the backdrop: dragging from a field onto the backdrop (or
+ * from the backdrop into the dialog) fires a click on the overlay too, and
+ * must not throw away what was typed.
  */
 function closeOnBackdropClick(overlay, close) {
     let pressedOnBackdrop = false;
+    let releasedOnBackdrop = false;
     overlay.addEventListener('mousedown', (e) => {
         pressedOnBackdrop = e.target === overlay;
+        releasedOnBackdrop = false;
+    });
+    overlay.addEventListener('mouseup', (e) => {
+        releasedOnBackdrop = e.target === overlay;
     });
     overlay.addEventListener('click', (e) => {
-        if (e.target === overlay && pressedOnBackdrop) close();
+        if (e.target === overlay && pressedOnBackdrop && releasedOnBackdrop) close();
         pressedOnBackdrop = false;
+        releasedOnBackdrop = false;
     });
 }
 

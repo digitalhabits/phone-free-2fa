@@ -77,7 +77,7 @@ const manualSecret = $('manual-secret');
 const copySecretBtn = $('copy-secret-btn');
 const secretValidation = $('secret-validation');
 const modalError = $('modal-error');
-const LABEL_REQUIRED = 'Label is required.';
+const LABEL_REQUIRED = 'Name is required.';
 const SECRET_REQUIRED = 'A valid secret key is required (letters A-Z and digits 2-7).';
 const modalSaveBtn = $('modal-save-btn');
 
@@ -339,9 +339,10 @@ function updateVisibilityToggle(btn, input) {
     if (!hasValue && input.type === 'text') input.type = 'password';
 
     const isRevealed = input.type === 'text';
+    const fieldLabel = btn.dataset.fieldLabel || 'passphrase';
     btn.classList.toggle('is-visible', hasValue);
     btn.innerHTML = isRevealed ? EYE_OFF_ICON : EYE_ICON;
-    btn.title = isRevealed ? 'Hide passphrase' : 'Show passphrase';
+    btn.title = isRevealed ? `Hide ${fieldLabel}` : `Show ${fieldLabel}`;
     btn.setAttribute('aria-label', btn.title);
     btn.setAttribute('aria-pressed', String(isRevealed));
 }
@@ -364,10 +365,10 @@ function updateSetupStrengthMeter(passphrase) {
     let percent = Math.min((passphrase.length / MIN_PASSPHRASE_LENGTH) * 55, 55);
 
     if (passphrase.length >= MIN_PASSPHRASE_LENGTH) {
-        const weak = validateNewPassphrase(passphrase).reason === 'weak';
-        percent = weak ? 38 : 100;
-        setupStrengthFill.classList.toggle('is-weak', weak);
-        setupStrengthFill.classList.toggle('is-strong', !weak);
+        const rejected = !validateNewPassphrase(passphrase).ok;
+        percent = rejected ? 38 : 100;
+        setupStrengthFill.classList.toggle('is-weak', rejected);
+        setupStrengthFill.classList.toggle('is-strong', !rejected);
     } else {
         setupStrengthFill.classList.remove('is-weak', 'is-strong');
     }
@@ -395,7 +396,7 @@ function validateSetup() {
     setupBtn.disabled = !policy.ok || !matches || c.length === 0;
     setupBtn.textContent = getSetupButtonLabel(p, c, policy, matches);
 
-    if (policy.reason === 'weak') {
+    if (policy.reason === 'weak' || policy.reason === 'example') {
         showElement(setupError, policy.message);
     } else {
         hideElement(setupError);

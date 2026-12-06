@@ -2867,7 +2867,7 @@ body:has(#setup-screen[style*="block"]) .popup-footer-compact {
 }
 
 .eula-checkbox-text {
-  cursor: default;
+  cursor: pointer;
   flex: 1;
   min-width: 0;
 }

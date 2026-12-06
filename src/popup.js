@@ -273,6 +273,9 @@ function initGuide() {
     addLabel.addEventListener('input', () => {
         if (addLabel.value.trim() && addError.textContent === LABEL_REQUIRED) hideElement(addError);
     });
+    addLabel.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addBtn.click();
+    });
     addSecret.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') addBtn.click();
     });
@@ -633,12 +636,31 @@ function initEventListeners() {
         await setupLockScreen();
     });
 
+    const runWithButtonDisabled = async (btn, fn) => {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        try {
+            await fn();
+        } finally {
+            btn.disabled = false;
+        }
+    };
+
     // Change passphrase
+    const runChangePassphrase = () => runWithButtonDisabled($('change-passphrase-confirm-btn'), handleChangePassphrase);
     $('change-passphrase-btn').addEventListener('click', () => {
         openChangePassphraseModal();
     });
     $('change-passphrase-cancel-btn').addEventListener('click', closeChangePassphraseModal);
-    $('change-passphrase-confirm-btn').addEventListener('click', handleChangePassphrase);
+    $('change-passphrase-overlay').addEventListener('click', (e) => {
+        if (e.target === $('change-passphrase-overlay')) closeChangePassphraseModal();
+    });
+    $('change-passphrase-confirm-btn').addEventListener('click', runChangePassphrase);
+    for (const id of ['current-passphrase', 'new-passphrase', 'new-passphrase-confirm']) {
+        $(id).addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') runChangePassphrase();
+        });
+    }
 
     // Export/Import
     $('export-btn').addEventListener('click', () => {
@@ -657,6 +679,7 @@ function initEventListeners() {
             const isEncrypted = radio.value === 'encrypted';
             $('export-password-section').style.display = isEncrypted ? 'block' : 'none';
             $('export-plain-section').style.display = isEncrypted ? 'none' : 'block';
+            hideElement(exportError);
         });
     });
 
@@ -679,6 +702,12 @@ function initEventListeners() {
         if (e.target === accountModalOverlay) closeAccountModal();
     });
     modalSaveBtn.addEventListener('click', handleSaveAccount);
+    manualLabel.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSaveAccount();
+    });
+    manualSecret.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSaveAccount();
+    });
 
     // Copy the secret key without revealing it. Programmatic clipboard
     // writes are allowed even while the input is type="password" (the
@@ -720,36 +749,50 @@ function initEventListeners() {
     searchInput.addEventListener('input', renderAccounts);
 
     // Delete modal
-    $('delete-cancel-btn').addEventListener('click', () => {
+    const closeDeleteModal = () => {
         deleteModalOverlay.style.display = 'none';
+        deletingAccountId = null;
+    };
+    $('delete-cancel-btn').addEventListener('click', closeDeleteModal);
+    deleteModalOverlay.addEventListener('click', (e) => {
+        if (e.target === deleteModalOverlay) closeDeleteModal();
     });
     $('delete-confirm-btn').addEventListener('click', handleDeleteAccount);
 
     // Export modal
-    $('export-cancel-btn').addEventListener('click', () => {
-        exportModalOverlay.style.display = 'none';
-    });
+    const runExport = () => runWithButtonDisabled($('export-confirm-btn'), handleExport);
+    $('export-cancel-btn').addEventListener('click', closeExportModal);
     exportModalOverlay.addEventListener('click', (e) => {
-        if (e.target === exportModalOverlay) exportModalOverlay.style.display = 'none';
+        if (e.target === exportModalOverlay) closeExportModal();
     });
-    $('export-confirm-btn').addEventListener('click', handleExport);
+    $('export-confirm-btn').addEventListener('click', runExport);
     $('export-password-confirm').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') handleExport();
+        if (e.key === 'Enter') runExport();
     });
 
     // Import modal
-    $('import-cancel-btn').addEventListener('click', () => {
-        importModalOverlay.style.display = 'none';
-    });
+    const runImport = () => runWithButtonDisabled($('import-confirm-btn'), handleImport);
+    $('import-cancel-btn').addEventListener('click', closeImportModal);
     importModalOverlay.addEventListener('click', (e) => {
-        if (e.target === importModalOverlay) importModalOverlay.style.display = 'none';
+        if (e.target === importModalOverlay) closeImportModal();
     });
-    $('import-confirm-btn').addEventListener('click', handleImport);
+    $('import-confirm-btn').addEventListener('click', runImport);
+    importPassword.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runImport();
+    });
     $('restore-link-btn').addEventListener('click', openRestoreModal);
     $('restore-cancel-btn').addEventListener('click', closeRestoreModal);
+    restoreModalOverlay.addEventListener('click', (e) => {
+        if (e.target === restoreModalOverlay) closeRestoreModal();
+    });
     const noBackupBtn = $('restore-no-backup-btn');
     noBackupBtn.addEventListener('click', () => noBackupBtn.ariaExpanded = noBackupBtn.ariaExpanded !== 'true');
     restoreConfirmBtn.addEventListener('click', handleRestore);
+    for (const input of [restorePassword, restoreNewPassphrase, restoreNewPassphraseConfirm]) {
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleRestore();
+        });
+    }
     importFile.addEventListener('change', () => {
         const file = importFile.files?.[0];
         if (file && file.name.endsWith('.json')) {
@@ -757,6 +800,8 @@ function initEventListeners() {
         } else {
             importPasswordSection.style.display = 'none';
         }
+        hideElement(importError);
+        hideElement(importSuccess);
     });
 
 
@@ -809,13 +854,25 @@ function initEventListeners() {
     document.addEventListener('click', () => touchActivity());
     document.addEventListener('keydown', (e) => {
         touchActivity();
-        if (e.key === 'Escape' && imageViewer.style.display !== 'none') {
+        if (e.key !== 'Escape') return;
+        if (imageViewer.style.display !== 'none') {
             closeImageViewer();
             return;
         }
         // Escape presses Cancel on the topmost open dialog, so its own clean-up runs.
-        if (e.key === 'Escape') [...document.querySelectorAll('.modal-overlay')]
-            .findLast((o) => o.style.display !== 'none')?.querySelector('.btn-secondary').click();
+        const openModal = [...document.querySelectorAll('.modal-overlay')]
+            .findLast((o) => o.style.display !== 'none');
+        if (openModal) {
+            openModal.querySelector('.btn-secondary')?.click();
+            return;
+        }
+        if (document.querySelector('.more-menu.open')) {
+            closeAllMoreMenus();
+            return;
+        }
+        if (settingsDropdown.style.display !== 'none') {
+            settingsDropdown.style.display = 'none';
+        }
     });
 
     // Chrome side panels often keep this document alive when "closed".
@@ -1274,6 +1331,7 @@ function handleBiometricTabClosedUnexpectedly() {
     if (mode === 'setup') {
         pendingPassphrase = null;
         if (pendingPassphraseTimer) { clearTimeout(pendingPassphraseTimer); pendingPassphraseTimer = null; }
+        $('biometric-setup-passphrase').value = '';
         biometricPromptOverlay.style.display = 'none';
         showToast('Touch ID setup cancelled.');
     } else if (mode === 'unlock') {
@@ -1437,6 +1495,7 @@ async function performBiometricRegistration(epoch = captureLockEpoch()) {
         await saveBiometricData(data);
         pendingPassphrase = null;
         if (pendingPassphraseTimer) { clearTimeout(pendingPassphraseTimer); pendingPassphraseTimer = null; }
+        $('biometric-setup-passphrase').value = '';
         biometricPromptOverlay.style.display = 'none';
         showToast('Touch ID enabled!');
         updateBiometricToggle();
@@ -1471,11 +1530,22 @@ function initBiometricListeners() {
     biometricUnlockBtn.addEventListener('click', handleBiometricUnlock);
 
     $('biometric-enable-btn').addEventListener('click', async () => {
+        const enableBtn = $('biometric-enable-btn');
+        if (enableBtn.disabled) return;
         const epoch = captureLockEpoch();
         if (!pendingPassphrase) {
             const entered = $('biometric-setup-passphrase').value;
-            if (!entered) return;
-            const key = await unlockWithPassphrase(entered);
+            if (!entered) {
+                showToast('Please enter your passphrase.');
+                return;
+            }
+            enableBtn.disabled = true;
+            let key;
+            try {
+                key = await unlockWithPassphrase(entered);
+            } finally {
+                enableBtn.disabled = false;
+            }
             // Verification is deliberately slow (600k PBKDF2 rounds). If the
             // panel locked while it ran, the lock already wiped every field —
             // putting the master passphrase back now would undo that.
@@ -1515,6 +1585,7 @@ function initBiometricListeners() {
         // Enabling Touch ID from Settings later asks for it again.
         pendingPassphrase = null;
         if (pendingPassphraseTimer) { clearTimeout(pendingPassphraseTimer); pendingPassphraseTimer = null; }
+        $('biometric-setup-passphrase').value = '';
         biometricPromptOverlay.style.display = 'none';
     });
 
@@ -1913,12 +1984,18 @@ function resetModal() {
 }
 
 async function handleSaveAccount() {
-    // Editing keeps the account's algorithm / digits / period — see accounts.js.
-    const existing = editingAccountId ? accounts.find(a => a.id === editingAccountId) : null;
-    await saveAccountFromInputs(manualLabel.value, manualSecret.value, existing, {
-        showError: (message) => showElement(modalError, message),
-        onSaved: closeAccountModal,
-    });
+    if (modalSaveBtn.disabled) return;
+    modalSaveBtn.disabled = true;
+    try {
+        // Editing keeps the account's algorithm / digits / period — see accounts.js.
+        const existing = editingAccountId ? accounts.find(a => a.id === editingAccountId) : null;
+        await saveAccountFromInputs(manualLabel.value, manualSecret.value, existing, {
+            showError: (message) => showElement(modalError, message),
+            onSaved: closeAccountModal,
+        });
+    } finally {
+        modalSaveBtn.disabled = false;
+    }
 }
 
 /**
@@ -2010,6 +2087,10 @@ function openChangePassphraseModal() {
 }
 
 function closeChangePassphraseModal() {
+    $('current-passphrase').value = '';
+    $('new-passphrase').value = '';
+    $('new-passphrase-confirm').value = '';
+    hideElement($('change-passphrase-error'));
     $('change-passphrase-overlay').style.display = 'none';
 }
 
@@ -2084,6 +2165,13 @@ function openExportModal() {
     exportModalOverlay.style.display = 'flex';
 }
 
+function closeExportModal() {
+    exportPassword.value = '';
+    exportPasswordConfirm.value = '';
+    hideElement(exportError);
+    exportModalOverlay.style.display = 'none';
+}
+
 async function handleExport() {
     const format = document.querySelector('input[name="export-format"]:checked')?.value || 'encrypted';
 
@@ -2091,7 +2179,7 @@ async function handleExport() {
         // Plain text URI export
         const uris = accounts.map(a => buildOtpauthURI(a)).join('\n');
         downloadFile(uris, `redd-2fa-uris-${dateStamp()}.txt`, 'text/plain');
-        exportModalOverlay.style.display = 'none';
+        closeExportModal();
         showToast('Plain text URIs exported');
         return;
     }
@@ -2131,7 +2219,7 @@ async function handleExport() {
         $('backup-badge').style.display = 'none';
         updateTopBarBackupBadge();
 
-        exportModalOverlay.style.display = 'none';
+        closeExportModal();
         showToast('Backup exported');
     } catch {
         showElement(exportError, 'Export failed.');
@@ -2290,6 +2378,15 @@ function openImportModal() {
     importModalOverlay.style.display = 'flex';
 }
 
+function closeImportModal() {
+    importFile.value = '';
+    importPassword.value = '';
+    importPasswordSection.style.display = 'none';
+    hideElement(importError);
+    hideElement(importSuccess);
+    importModalOverlay.style.display = 'none';
+}
+
 async function handleImport() {
     const file = importFile.files?.[0];
     if (!file) {
@@ -2355,7 +2452,7 @@ async function handleImport() {
             skipped = result.skipped;
         }
 
-        importModalOverlay.style.display = 'none';
+        closeImportModal();
         renderAccounts();
         showToast(skipped > 0
             ? `Import complete. ${skipped} ${skipped === 1 ? 'entry was' : 'entries were'} skipped: malformed or unsupported settings.`

@@ -850,7 +850,7 @@ body {
   height: 18px;
 }
 
-.input-with-toggle.has-copy input {
+.form-group .input-with-toggle.has-copy input {
   padding-right: 72px;
 }
 
@@ -1006,7 +1006,9 @@ body {
 
 #add-account-btn {
   width: auto;
-  padding: 0 12px;
+  height: auto;
+  min-height: 34px;
+  padding: 4px 12px;
   gap: 8px;
   color: var(--text-primary);
   justify-content: flex-start;
@@ -1337,6 +1339,32 @@ body {
 
 .more-menu-item.delete-btn:hover {
   background-color: var(--danger-soft);
+}
+
+@media (max-width: 350px) {
+  .account-card {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .account-code-section {
+    gap: 6px;
+  }
+
+  .account-code {
+    font-size: 1.1em;
+    letter-spacing: 0.04em;
+    min-width: 68px;
+  }
+
+  .account-copy-btn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .more-btn {
+    width: 24px;
+  }
 }
 
 /* ========================================
@@ -1927,6 +1955,7 @@ body {
 
 .ms-chip-small {
   padding: 1px 8px;
+  white-space: nowrap;
 }
 
 .ms-key {
@@ -1934,6 +1963,7 @@ body {
   flex-direction: column;
   align-items: stretch;
   gap: 2px;
+  max-width: 100%;
   padding: 8px 10px 8px 14px;
   background-color: #ffffff;
   border: 1px solid #dcdad5;
@@ -1945,7 +1975,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 28px;
+  gap: 12px;
+}
+
+.ms-key-row strong {
+  white-space: nowrap;
 }
 
 .ms-key-row svg {
@@ -2292,6 +2326,11 @@ html:not(.dark-mode) .settings-card .settings-item {
   margin-bottom: 8px;
 }
 
+.modal-header .close-btn {
+  position: static;
+  flex-shrink: 0;
+}
+
 .modal-header h3 {
   margin: 0;
   font-family: var(--font-heading);
@@ -2312,6 +2351,12 @@ html:not(.dark-mode) .settings-card .settings-item {
   gap: 8px;
   justify-content: flex-end;
   margin-top: 16px;
+}
+
+.modal-actions .btn-secondary,
+.modal-actions .btn-danger {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .modal-desc {
@@ -2422,6 +2467,7 @@ html:not(.dark-mode) .settings-card .settings-item {
   font-weight: 600;
   margin: 0 0 8px 0;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .delete-warning {

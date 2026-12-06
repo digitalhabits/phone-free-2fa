@@ -1006,9 +1006,8 @@ body {
 
 #add-account-btn {
   width: auto;
-  height: auto;
-  min-height: 34px;
-  padding: 4px 12px;
+  padding: 0 12px;
+  white-space: nowrap;
   gap: 8px;
   color: var(--text-primary);
   justify-content: flex-start;
@@ -1059,8 +1058,10 @@ body {
    ======================================== */
 .top-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 8px 0 12px;
 }
 
@@ -2329,6 +2330,17 @@ html:not(.dark-mode) .settings-card .settings-item {
 .modal-header .close-btn {
   position: static;
   flex-shrink: 0;
+}
+
+/* .modal h3 (later, same specificity) adds a 12px bottom margin, which
+   pushes the title above the close button's centre line. The gap below
+   the header moves to the header itself. */
+.modal .modal-header {
+  margin-bottom: 20px;
+}
+
+.modal .modal-header h3 {
+  margin: 0;
 }
 
 .modal-header h3 {

@@ -2436,19 +2436,22 @@ html:not(.dark-mode) .settings-card .settings-item {
    ======================================== */
 .toast {
   position: fixed;
-  bottom: 16px;
+  bottom: 44px;
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
   padding: 10px 16px;
   background-color: var(--toast-bg);
   color: var(--toast-text);
   font-size: 0.92em;
   font-weight: 600;
-  border-radius: var(--radius-pill);
+  line-height: 1.4;
+  text-align: center;
+  border-radius: 20px;
   box-shadow: var(--shadow-md);
   z-index: 300;
   animation: toast-in 0.2s ease;
-  white-space: nowrap;
 }
 
 @keyframes toast-in {

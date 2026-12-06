@@ -652,9 +652,7 @@ function initEventListeners() {
         openChangePassphraseModal();
     });
     $('change-passphrase-cancel-btn').addEventListener('click', closeChangePassphraseModal);
-    $('change-passphrase-overlay').addEventListener('click', (e) => {
-        if (e.target === $('change-passphrase-overlay')) closeChangePassphraseModal();
-    });
+    closeOnBackdropClick($('change-passphrase-overlay'), closeChangePassphraseModal);
     $('change-passphrase-confirm-btn').addEventListener('click', runChangePassphrase);
     for (const id of ['current-passphrase', 'new-passphrase', 'new-passphrase-confirm']) {
         $(id).addEventListener('keydown', (e) => {
@@ -698,9 +696,7 @@ function initEventListeners() {
     // Account modal
     $('modal-close-btn').addEventListener('click', closeAccountModal);
     $('modal-cancel-btn').addEventListener('click', closeAccountModal);
-    accountModalOverlay.addEventListener('click', (e) => {
-        if (e.target === accountModalOverlay) closeAccountModal();
-    });
+    closeOnBackdropClick(accountModalOverlay, closeAccountModal);
     modalSaveBtn.addEventListener('click', handleSaveAccount);
     manualLabel.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') handleSaveAccount();
@@ -754,17 +750,13 @@ function initEventListeners() {
         deletingAccountId = null;
     };
     $('delete-cancel-btn').addEventListener('click', closeDeleteModal);
-    deleteModalOverlay.addEventListener('click', (e) => {
-        if (e.target === deleteModalOverlay) closeDeleteModal();
-    });
+    closeOnBackdropClick(deleteModalOverlay, closeDeleteModal);
     $('delete-confirm-btn').addEventListener('click', handleDeleteAccount);
 
     // Export modal
     const runExport = () => runWithButtonDisabled($('export-confirm-btn'), handleExport);
     $('export-cancel-btn').addEventListener('click', closeExportModal);
-    exportModalOverlay.addEventListener('click', (e) => {
-        if (e.target === exportModalOverlay) closeExportModal();
-    });
+    closeOnBackdropClick(exportModalOverlay, closeExportModal);
     $('export-confirm-btn').addEventListener('click', runExport);
     $('export-password-confirm').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') runExport();
@@ -773,18 +765,14 @@ function initEventListeners() {
     // Import modal
     const runImport = () => runWithButtonDisabled($('import-confirm-btn'), handleImport);
     $('import-cancel-btn').addEventListener('click', closeImportModal);
-    importModalOverlay.addEventListener('click', (e) => {
-        if (e.target === importModalOverlay) closeImportModal();
-    });
+    closeOnBackdropClick(importModalOverlay, closeImportModal);
     $('import-confirm-btn').addEventListener('click', runImport);
     importPassword.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') runImport();
     });
     $('restore-link-btn').addEventListener('click', openRestoreModal);
     $('restore-cancel-btn').addEventListener('click', closeRestoreModal);
-    restoreModalOverlay.addEventListener('click', (e) => {
-        if (e.target === restoreModalOverlay) closeRestoreModal();
-    });
+    closeOnBackdropClick(restoreModalOverlay, closeRestoreModal);
     const noBackupBtn = $('restore-no-backup-btn');
     noBackupBtn.addEventListener('click', () => noBackupBtn.ariaExpanded = noBackupBtn.ariaExpanded !== 'true');
     restoreConfirmBtn.addEventListener('click', handleRestore);
@@ -2165,6 +2153,23 @@ function openExportModal() {
     exportModalOverlay.style.display = 'flex';
 }
 
+/**
+ * Close a modal when the backdrop is clicked. Only when the press also
+ * started on the backdrop: selecting text in a field and releasing the mouse
+ * outside the dialog fires a click on the overlay too, and must not throw
+ * away what was typed.
+ */
+function closeOnBackdropClick(overlay, close) {
+    let pressedOnBackdrop = false;
+    overlay.addEventListener('mousedown', (e) => {
+        pressedOnBackdrop = e.target === overlay;
+    });
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay && pressedOnBackdrop) close();
+        pressedOnBackdrop = false;
+    });
+}
+
 function closeExportModal() {
     exportPassword.value = '';
     exportPasswordConfirm.value = '';
@@ -2262,6 +2267,9 @@ function closeRestoreModal() {
  * are what stand in for it, and failures feed the same lockout as unlocking.
  */
 async function handleRestore() {
+    // Enter in the fields calls this directly, so a second Enter while a
+    // restore is running must not start another one.
+    if (restoreConfirmBtn.disabled) return;
     hideElement(restoreError);
 
     const now = Date.now();

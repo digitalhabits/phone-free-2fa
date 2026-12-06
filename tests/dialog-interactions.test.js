@@ -60,6 +60,7 @@ test('Change Passphrase modal submits on Enter, closes on backdrop click, and cl
     dom.element('new-passphrase').value = 'secret-b';
     dom.element('new-passphrase-confirm').value = 'secret-b';
     const overlay = dom.element('change-passphrase-overlay');
+    await overlay.fire('mousedown', { target: overlay });
     await overlay.fire('click', { target: overlay });
 
     assert.equal(shown('change-passphrase-overlay'), false);
@@ -88,15 +89,43 @@ test('Export and Import modals clear secrets on close', async () => {
 test('Delete and Restore modals close on backdrop click', async () => {
     const delOverlay = dom.element('delete-modal-overlay');
     delOverlay.style.display = 'flex';
+    await delOverlay.fire('mousedown', { target: delOverlay });
     await delOverlay.fire('click', { target: delOverlay });
     assert.equal(shown('delete-modal-overlay'), false);
 
     await dom.element('restore-link-btn').fire('click');
     dom.element('restore-password').value = 'my-backup-pw';
     const restoreOverlay = dom.element('restore-modal-overlay');
+    await restoreOverlay.fire('mousedown', { target: restoreOverlay });
     await restoreOverlay.fire('click', { target: restoreOverlay });
     assert.equal(shown('restore-modal-overlay'), false);
     assert.equal(dom.element('restore-password').value, '');
+});
+
+test('releasing a text selection over the backdrop does not close the modal', async () => {
+    await dom.element('restore-link-btn').fire('click');
+    dom.element('restore-password').value = 'my-backup-pw';
+    const restoreOverlay = dom.element('restore-modal-overlay');
+    // Press started inside the dialog (e.g. selecting text in a field)...
+    await restoreOverlay.fire('mousedown', { target: dom.element('restore-password') });
+    // ...and the mouse was released over the backdrop.
+    await restoreOverlay.fire('click', { target: restoreOverlay });
+    assert.ok(shown('restore-modal-overlay'));
+    assert.equal(dom.element('restore-password').value, 'my-backup-pw');
+    await dom.element('restore-cancel-btn').fire('click');
+});
+
+test('Enter in Restore fields does not start a second restore while one is running', async () => {
+    await dom.element('restore-link-btn').fire('click');
+    const btn = dom.element('restore-confirm-btn');
+    btn.disabled = true; // a restore is in progress
+    dom.element('restore-error').textContent = '';
+    await dom.element('restore-password').fire('keydown', { key: 'Enter' });
+    assert.equal(dom.element('restore-error').textContent, '', 'handleRestore returned before doing anything');
+    btn.disabled = false;
+    await dom.element('restore-password').fire('keydown', { key: 'Enter' });
+    assert.equal(dom.element('restore-error').textContent, 'Please select a backup file.');
+    await dom.element('restore-cancel-btn').fire('click');
 });
 
 test('Escape closes the Settings panel when no modal is open', async () => {

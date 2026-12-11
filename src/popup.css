@@ -391,20 +391,27 @@ body {
 .restore-no-backup-text {
   display: grid;
   grid-template-rows: 0fr;
-  margin-top: -10px;
-  transition: grid-template-rows 0.25s ease;
+  margin-top: 0;
+  transition: grid-template-rows 0.25s ease, margin-top 0.25s ease;
   font-size: 0.85em;
   line-height: 1.5;
 }
 
 .restore-no-backup[aria-expanded="true"] + .restore-no-backup-text {
   grid-template-rows: 1fr;
+  margin-top: -10px;
 }
 
 .restore-no-backup-text > p {
   margin: 0;
-  padding-bottom: 14px;
+  min-height: 0;
+  padding-bottom: 0;
   overflow: hidden;
+  transition: padding-bottom 0.25s ease;
+}
+
+.restore-no-backup[aria-expanded="true"] + .restore-no-backup-text > p {
+  padding-bottom: 14px;
 }
 
 .lock-restore-link {

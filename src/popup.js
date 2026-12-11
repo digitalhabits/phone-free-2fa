@@ -1574,6 +1574,14 @@ async function renderAccounts() {
     accountList.style.display = 'block';
     emptyState.style.display = 'none';
 
+    if (filtered.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'search-empty';
+        empty.textContent = 'No matching accounts';
+        accountList.replaceChildren(empty);
+        return;
+    }
+
     // Generate all codes in parallel (async Web Crypto)
     const epoch = captureLockEpoch();
     const codes = await Promise.all(
@@ -1626,7 +1634,7 @@ async function renderAccounts() {
         info.className = 'account-info';
         const issuerEl = document.createElement('div');
         issuerEl.className = 'account-issuer';
-        issuerEl.textContent = account.issuer || 'Unknown';
+        issuerEl.textContent = accountLabel(account) || 'Unknown';
         info.appendChild(issuerEl);
 
         // Code section

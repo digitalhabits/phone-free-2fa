@@ -142,7 +142,7 @@ export function installFakeDom() {
             },
         },
         /** Fire a document-level event such as DOMContentLoaded or visibilitychange. */
-        fireDocument: (type) => documentListeners.get(type)?.({}),
+        fireDocument: (type, event = {}) => documentListeners.get(type)?.(event),
         /** Hide or show the panel, as closing / reopening the side panel does. */
         setPanelHidden(hidden) {
             globalThis.document.visibilityState = hidden ? 'hidden' : 'visible';

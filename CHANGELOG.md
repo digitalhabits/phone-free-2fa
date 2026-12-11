@@ -16,6 +16,32 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml). The **release** job checks the tag matches `manifest.json`, runs the tests, builds `phone-free-2fa-vX.Y.zip` reproducibly (`tools/build-zip.sh`) and publishes a GitHub Release with the zip and its SHA-256. The **publish** job then waits for approval in the `store-release` environment, downloads that exact zip, verifies its hash, and submits it to the stores.
 
+## [2.11.0] - 2026-12-11
+
+### Added
+
+- **Enter, Escape and clicking outside now work the same in every dialog.** Enter submits Add and Edit Account, the name step of the Microsoft setup, Change Passphrase, Import and Restore. Escape also closes an open **⋮** menu and Settings. Clicking outside Delete, Change Passphrase and Restore closes them, as it already did for the other dialogs; dragging out of a text field does not. ([#44](https://github.com/digitalhabits/phone-free-2fa/pull/44))
+- **"No matching accounts" when a search finds nothing.** The list used to go blank. ([#43](https://github.com/digitalhabits/phone-free-2fa/pull/43))
+
+### Changed
+
+- **Passwords you typed are cleared when a dialog closes.** Closing Change Passphrase, Export, Import or the Touch ID prompt now wipes what was typed in it, instead of leaving it there until the next lock. **Save**, **Change**, **Export** and **Import** can no longer be pressed twice while they are working. ([#44](https://github.com/digitalhabits/phone-free-2fa/pull/44))
+- **The lock screen mentions Touch ID only when it is set up.** ([#45](https://github.com/digitalhabits/phone-free-2fa/pull/45))
+- **Clearer wording.** An empty name now says "Name is required." instead of "Label is required.", and the eye button on secret key fields reads "Show secret key" instead of "Show passphrase". ([#46](https://github.com/digitalhabits/phone-free-2fa/pull/46))
+- **Release tooling updated** to `actions/setup-node` 7.1.0 and `publish-browser-extension` 6.2.0. ([#25](https://github.com/digitalhabits/phone-free-2fa/pull/25), [#26](https://github.com/digitalhabits/phone-free-2fa/pull/26))
+
+### Fixed
+
+- **Locking with Settings open left Settings open.** After unlocking, Settings was still showing, and the lock screen could not be scrolled. Locking now closes it. ([#45](https://github.com/digitalhabits/phone-free-2fa/pull/45))
+- **Errors in the Microsoft setup stayed after locking.** They are now cleared along with the fields. ([#45](https://github.com/digitalhabits/phone-free-2fa/pull/45))
+- **Settings could show out-of-date information.** Adding, importing or deleting accounts did not update the backup warning inside Settings, and after changing your passphrase Settings still offered **Disable Touch ID**. ([#45](https://github.com/digitalhabits/phone-free-2fa/pull/45))
+- **Accounts imported without an issuer showed as "Unknown".** They now show the account name, such as `alice@example.com`. ([#43](https://github.com/digitalhabits/phone-free-2fa/pull/43))
+- **Clicking the agreement text on the welcome screen did not tick the box.** It does now; the link still just opens the agreement. ([#46](https://github.com/digitalhabits/phone-free-2fa/pull/46))
+- **Typing one of the example passphrases showed a full green strength bar.** It now shows a warning and asks you to choose your own. ([#46](https://github.com/digitalhabits/phone-free-2fa/pull/46))
+- **Long messages at the bottom of the panel were cut off and covered the footer.** They now wrap and sit above it. ([#41](https://github.com/digitalhabits/phone-free-2fa/pull/41))
+- **In "Forgotten your passphrase?", a line of hidden text showed above Backup password.** ([#40](https://github.com/digitalhabits/phone-free-2fa/pull/40))
+- **Text ran into buttons or was cut off in several places.** Long secret keys ran under the **Copy** button in Edit Account, long names were cut off in Delete Account, the **×** sat lower than the title in Add and Edit Account, **Not now** wrapped onto two lines in the Touch ID prompt, and the labels in Microsoft step 2 wrapped. In a narrow side panel, **Add account** wrapped and short names like "GitHub" broke mid-word. ([#42](https://github.com/digitalhabits/phone-free-2fa/pull/42))
+
 ## [2.10.0] - 2026-11-16
 
 ### Added

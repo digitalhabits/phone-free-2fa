@@ -29,15 +29,14 @@
         </div>
 
         <div class="eula-card">
-          <div class="eula-checkbox-row">
-            <input type="checkbox" id="eula-agree-checkbox"
-              aria-label="I agree to the End User License Agreement">
+          <label class="eula-checkbox-row">
+            <input type="checkbox" id="eula-agree-checkbox">
             <span class="eula-checkbox-text">
               I agree to Centre for Digital Habits'
               <a href="https://digitalhabits.org/eula" target="_blank" rel="noopener noreferrer" class="eula-link">End User
                 License Agreement</a>
             </span>
-          </div>
+          </label>
           <p class="eula-privacy-text">
             We don't collect any user data — everything stays on your device.
             <a href="https://digitalhabits.org/privacy-policy?from=tools" target="_blank" rel="noopener noreferrer"
@@ -316,7 +315,7 @@
                         <div class="input-with-toggle">
                           <input type="password" id="guide-secret" placeholder="Paste it here" autocomplete="off"
                             spellcheck="false">
-                          <button type="button" class="toggle-visibility" data-target="guide-secret" title="Show/hide secret key">
+                          <button type="button" class="toggle-visibility" data-target="guide-secret" data-field-label="secret key" title="Show/hide secret key">
                             <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                               stroke-linecap="round" stroke-linejoin="round">
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
@@ -565,7 +564,7 @@
               <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
             </svg>
           </button>
-          <button type="button" class="toggle-visibility" data-target="manual-secret" title="Show/hide secret key">
+          <button type="button" class="toggle-visibility" data-target="manual-secret" data-field-label="secret key" title="Show/hide secret key">
             <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />

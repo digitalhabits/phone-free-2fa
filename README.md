@@ -123,4 +123,10 @@ See the [changelog](CHANGELOG.md) for release history and the [manual test check
 
 ## Contributing
 
-Issues and contributions are welcome through this repository. Please do not include real 2FA secrets, backup files or master passphrases in bug reports.
+Issues and contributions are welcome through this repository. Before we can merge a pull request, we need you to accept our [contributor agreement](CONTRIBUTING.md). Please do not include real 2FA secrets, backup files or master passphrases in bug reports.
+
+## Licence
+
+Copyright © Centre for Digital Habits CIC and contributors.
+
+The code is licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). See [`LICENSE`](LICENSE). The licence does not cover our name, logos and icons, or those of others. See [`NOTICE.md`](NOTICE.md).

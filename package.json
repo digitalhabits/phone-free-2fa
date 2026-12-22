@@ -1,7 +1,8 @@
 {
     "name": "phone-free-2fa",
     "private": true,
-    "description": "Development-only manifest: runs the test suite. Not part of the shipped extension (only src/ is zipped). Deliberately has no dependencies.",
+    "license": "GPL-3.0-only",
+    "description": "Development-only manifest: runs the test suite. Not part of the shipped extension (only src/ and LICENSE are zipped). Deliberately has no dependencies.",
     "type": "module",
     "scripts": {
         "test": "node --test"

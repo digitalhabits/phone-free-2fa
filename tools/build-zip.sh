@@ -9,7 +9,7 @@
 # attributes are stored. So anyone can check out a release tag, run this,
 # and compare the SHA-256 with the one published on the GitHub Release.
 #
-# The zip contains src/ and nothing else — no tests, no tools, no docs.
+# The zip contains src/ and the LICENSE file — no tests, no tools, no docs.
 
 set -euo pipefail
 
@@ -18,11 +18,13 @@ VERSION="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/src/manifest.json"
 OUT="${1:-$ROOT/phone-free-2fa-v${VERSION}.zip}"
 case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
 
-# Work on a clean export of the committed src/, so stray local files
+# Work on a clean export of the committed files, so stray local files
 # (.DS_Store, editor backups, uncommitted changes) can never end up in a release.
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-git -C "$ROOT" archive --format=tar HEAD src | tar -x -C "$STAGE"
+git -C "$ROOT" archive --format=tar HEAD src LICENSE | tar -x -C "$STAGE"
+# The GPL requires that everyone who gets the extension also gets the licence.
+mv "$STAGE/LICENSE" "$STAGE/src/LICENSE"
 
 COMMIT_TIME="$(git -C "$ROOT" log -1 --format=%ct)"
 STAMP="$(TZ=UTC date -r "$COMMIT_TIME" +%Y%m%d%H%M.%S 2>/dev/null || TZ=UTC date -d "@$COMMIT_TIME" +%Y%m%d%H%M.%S)"

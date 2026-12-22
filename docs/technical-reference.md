@@ -147,6 +147,6 @@ The same commit produces the same bytes. Store submission happens in a separate,
 
 ## Auditability
 
-Every shipped file is plain source: there is no bundler, minification, build step or vendored third-party code.
+Every shipped file is plain source: there is no bundler, minification, build step or vendored third-party code. The archive also contains the `LICENSE` file, and `third-party-licences.txt` for the icons and the common-password list.
 
 The passphrase-strength implementation is approximately 190 lines of commented JavaScript. It checks for `"password"` substrings, including common substitutions; exact matches against a ten-entry constant derived from the SecLists top-10,000 list after filtering for strings of at least 12 characters; keyboard walks; repeating patterns; and a minimum number of unique characters. The derivation of the constant is documented inline in [`src/passphrase-strength.js`](../src/passphrase-strength.js) with a command an auditor can use to reproduce it.

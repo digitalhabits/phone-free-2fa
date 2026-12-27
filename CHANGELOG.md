@@ -28,6 +28,10 @@ Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/
 - **The code is licensed under GPL-3.0.** The licence, and the licences of the icons and the password list we use, now come with the extension. ([#47](https://github.com/digitalhabits/phone-free-2fa/pull/47))
 - **Links to the source code** go to its new address, `github.com/digitalhabits/phone-free-2fa`. ([#51](https://github.com/digitalhabits/phone-free-2fa/pull/51))
 
+### Fixed
+
+- **After restoring a backup, Firefox no longer mentions Touch ID,** which it does not have. ([#53](https://github.com/digitalhabits/phone-free-2fa/pull/53))
+
 ## [2.11.0] - 2026-12-11
 
 ### Added

@@ -157,7 +157,7 @@ const STAGE = { width: 1440, height: 900 };
 
 /** A plain browser window, no one browser's: a page that asks for a code, with the panel beside it. */
 function browserWindow(panel) {
-  return `<div class="card" style="left:540px; top:226px; width:830px; height:612px; background:#fff">
+  return `<div class="card" style="left:540px; top:212px; width:830px; height:640px; background:#fff">
     <div style="height:42px; background:#eceef1; border-bottom:1px solid #d9dce1; display:flex; align-items:center; gap:14px; padding:0 14px">
       <span style="display:flex; gap:7px">${['#ee6a5f', '#f5bd4f', '#61c454'].map((c) => `<i style="width:11px; height:11px; border-radius:50%; background:${c}"></i>`).join('')}</span>
       <span style="flex:1; height:26px; border-radius:13px; background:#fff; color:#4a5565; font-size:14px; line-height:26px; padding:0 14px">login.example.com</span>
@@ -175,28 +175,30 @@ function browserWindow(panel) {
   </div>`;
 }
 
-const simple = (panel) => slide(STAGE, 'ul { left: 80px; top: 330px; width: 400px; }', `
+const simple = (panel) => slide(STAGE, 'ul { left: 76px; top: 290px; width: 420px; } li { font-size: 31px; }', `
   <h1>Simple 2FA on your computer</h1><h2>Put your phone away when it’s time to focus</h2>
   <ul><li>Easily link with your accounts, e.g. from <b>Microsoft</b></li>
     <li>Once linked, it generates <b>rotating passwords</b> for you to log in</li>
     <li>Uses the safe and secure <b>TOTP</b> (time-based one-time passwords) approach to 2FA</li></ul>
   ${browserWindow(panel.accounts)}`);
 
-const secure = (panel, touchId) => slide(STAGE, 'ul { left: 180px; top: 330px; width: 560px; }', `
+const secure = (panel, touchId) => slide(STAGE, 'ul { left: 100px; top: 290px; width: 640px; } li { font-size: 38px; line-height: 1.35; margin-bottom: 36px; }', `
   <h1>Simple, safe and secure</h1><h2>Your codes are encrypted and never leave your device</h2>
   <ul><li>Unlock your accounts with a <b>master passphrase${touchId ? ' or Touch ID' : ''}</b></li>
     <li>All account data is stored <b>fully encrypted</b></li>
     <li><b>Runs fully locally:</b> it never connects to the internet, so your data is never sent anywhere</li></ul>
-  <div class="card" style="left:880px; top:236px; width:360px; height:${touchId ? 530 : 450}px"><img src="${touchId ? panel.lockTouchId : panel.lock}"></div>`);
+  <div class="card" style="left:820px; top:212px; width:520px; height:${touchId ? 640 : 520}px"><img src="${touchId ? panel.lockTouchId : panel.lock}" style="margin-top:${touchId ? -30 : -80}px"></div>`);
 
 const research = () => slide(STAGE, `
   body { display: flex; flex-direction: column; justify-content: center; } h1 { padding-top: 0; }
-  .logos { display: flex; justify-content: center; align-items: center; gap: 60px; margin: 76px 0; } .logos img { height: 104px; }
-  p { font-size: 30px; line-height: 1.45; text-align: center; text-wrap: balance; padding: 0 210px; color: ${MUTED}; } p + p { margin-top: 30px; }`, `
+  .logos { display: flex; justify-content: center; align-items: center; gap: 80px; margin: 70px 0; } .logos img { height: 150px; }
+  p { font-size: 36px; line-height: 1.4; text-align: center; text-wrap: balance; padding: 0 150px; color: ${MUTED}; } p + p { margin-top: 26px; }
+  h1 { font-size: 68px; } h2 { font-size: 38px; } .site { color: ${INK}; font-weight: 600; }`, `
   <h1>Based on 10+ years of award-winning research</h1><h2>to help you take back control of your attention online</h2>
   <div class="logos">${LOGOS.map((logo) => `<img src="${logo}">`).join('')}</div>
   <p>From the Centre for Digital Habits, led by Dr Ulrik Lyngs at the University of Oxford.</p>
-  <p>Open source, and collects zero user data.</p>`);
+  <p>Open source, and collects zero user data.</p>
+  <p class="site">digitalhabits.org</p>`);
 
 function tile(size, panel) {
   const wide = size.width > 1000;
@@ -204,10 +206,10 @@ function tile(size, panel) {
   return slide(size, `
     .brand { position: absolute; left: ${wide ? 70 : 0}px; ${wide ? 'width: 800px' : 'right: 0'}; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .name { display: flex; align-items: center; gap: ${z.gap}px; } .name img { height: ${z.mark}px; }
-    .maker { font-size: ${z.maker}px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: ${MUTED}; margin-bottom: ${z.maker * 0.3}px; }
+    .maker { width: max-content; white-space: nowrap; font-size: ${z.maker}px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: ${MUTED}; margin-bottom: ${z.maker * 0.3}px; }
     h1 { font-size: ${z.name}px; line-height: 1; padding: 0; white-space: nowrap; }
     p { font-size: ${z.line}px; margin-top: ${z.line * 1.2}px; color: ${MUTED}; }`, `
-    <div class="brand"><div class="name"><img src="${MARK}"><div><div class="maker">Digital Habits</div><h1>Phone-Free 2FA</h1></div></div>
+    <div class="brand"><div class="name"><img src="${MARK}"><div><div class="maker">Digital Habits</div><h1><span class="phone">Phone</span>-Free 2FA</h1></div></div>
       <p>Login codes without reaching for your phone</p></div>
     ${wide ? `<div class="card" style="left:930px; top:64px; width:360px; height:640px"><img src="${panel.accounts}"></div>` : ''}`);
 }
@@ -232,7 +234,21 @@ for (const [name, { width, height, scale }, html] of pictures) {
   // Drawn at twice the size, then shrunk: cleaner text than drawing small.
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale * 2 });
   await page.setContent(html, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // On the tiles, "Digital Habits" is as wide as the word "Phone" below it.
+    const maker = document.querySelector('.maker');
+    if (!maker) return;
+    const letters = () => { // the width without the space after the last letter
+      const spacing = parseFloat(getComputedStyle(maker).letterSpacing);
+      return maker.getBoundingClientRect().width - spacing;
+    };
+    const wanted = document.querySelector('.phone').getBoundingClientRect().width;
+    for (let i = 0; i < 5; i++) maker.style.fontSize = `${parseFloat(getComputedStyle(maker).fontSize) * (wanted / letters())}px`;
+    maker.dataset.fit = `${letters()} / ${wanted}`;
+  });
+  const fit = await page.locator('.maker').getAttribute('data-fit', { timeout: 100 }).catch(() => null);
+  if (fit) console.log('Digital Habits / Phone width:', fit);
   await page.screenshot({ path: file });
   await page.close();
   execFileSync('sips', ['-z', String(Math.round(height * scale)), String(Math.round(width * scale)), file], { stdio: 'ignore' });

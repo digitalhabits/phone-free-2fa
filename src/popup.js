@@ -2375,7 +2375,10 @@ async function handleRestore() {
         renderAccounts();
         updateTopBarBackupBadge();
         hideLockPolicy.onUnlocked(); // re-locks if the panel was closed meanwhile
-        showToast('Backup restored. Set up Touch ID again from Settings.');
+        // Firefox has no Touch ID, so do not send people looking for it.
+        showToast(await isBiometricAvailable()
+            ? 'Backup restored. Set up Touch ID again from Settings.'
+            : 'Backup restored.');
     } catch {
         showElement(restoreError, 'Restore failed. Please try again.');
     } finally {

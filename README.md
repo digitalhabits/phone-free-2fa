@@ -9,7 +9,7 @@ Developed by the [Centre for Digital Habits](https://digitalhabits.org), with co
 ## Install
 
 - **Chrome, Edge, Brave and other Chromium browsers:** [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/redd-2fa-phone-free-authe/dhkhbjppnoabmglidgfpndfghbhlkgbn)
-- **Firefox:** [Install from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/redd-2fa-simple-authenticator)
+- **Firefox:** [Install from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/phone-free-2fa/)
 - **Safari:** recent versions of macOS already support verification codes in the Passwords app. On older Macs, see Safari > Settings > Passwords.
 
 ## Why use Phone-Free 2FA?

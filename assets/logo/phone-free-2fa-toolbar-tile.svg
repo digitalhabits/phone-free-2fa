@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="0" y="0" width="64" height="64" rx="14" fill="#f1eeea"></rect>
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#faf8f5"></rect>
   <mask id="mDT"><rect x="-8" y="-8" width="80" height="80" fill="white"></rect><line x1="12" y1="56" x2="52" y2="8" stroke="black" stroke-width="13" stroke-linecap="round"></line></mask>
   <g transform="translate(32 32) scale(0.98) translate(-32 -32)">
     <g mask="url(#mDT)">

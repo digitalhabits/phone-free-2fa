@@ -16,6 +16,18 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml). The **release** job checks the tag matches `manifest.json`, runs the tests, builds `phone-free-2fa-vX.Y.zip` reproducibly (`tools/build-zip.sh`) and publishes a GitHub Release with the zip and its SHA-256. The **publish** job then waits for approval in the `store-release` environment, downloads that exact zip, verifies its hash, and submits it to the stores.
 
+## [2.12.0] - 2026-12-27
+
+### Added
+
+- **A link to support the Centre for Digital Habits.** It is at the foot of the panel, as in Focus, in place of "Built by Centre for Digital Habits". ([#48](https://github.com/digitalhabits/phone-free-2fa/pull/48))
+
+### Changed
+
+- **A lighter icon background.** The tile behind the icon is now the same colour as in Blocker, To-Do and Mail. ([#49](https://github.com/digitalhabits/phone-free-2fa/pull/49))
+- **The code is licensed under GPL-3.0.** The licence, and the licences of the icons and the password list we use, now come with the extension. ([#47](https://github.com/digitalhabits/phone-free-2fa/pull/47))
+- **Links to the source code** go to its new address, `github.com/digitalhabits/phone-free-2fa`. ([#51](https://github.com/digitalhabits/phone-free-2fa/pull/51))
+
 ## [2.11.0] - 2026-12-11
 
 ### Added
